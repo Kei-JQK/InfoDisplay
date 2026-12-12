@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed: a player who joins late counted the session's earlier kills,** again on every join.
+  RevaMP sends a joiner every kill made before as the game's own `Break`, so the corpses show up;
+  with RevaMP's multiplayer API 8 the mod reads `MpApi.BreakIsPast` and skips those. Read by
+  reflection: without RevaMP, or with an older one, every `Break` counts as before.
+- **Fixed: turning `Remember` back on in the middle of a world overwrote that world's saved
+  counts** with the ones made since it was off. It now adds the file's counts to them.
+- **Fixed: worlds with seed 0** (an empty seed field) were filed under the last loaded save's name,
+  which the game never clears, so they all shared one file; and with no save loaded since the game
+  started nothing was kept at all. A new seed-0 world now gets its own key, and `saves.txt` records
+  which saves belong to it (the autosaves' rotation included).
+- **Fixed: a new world's file and log line carried the last loaded save's name.** The name is now
+  used only when the world is that loaded save (noted when the game clears `DataFromMenuScript.load`
+  on the world's first frame).
+
 ## 0.1.1 — 2026-12-12
 
 - **Fixed: the release zip could not be installed from RevaMP's mod browser** ("Unsafe archive
