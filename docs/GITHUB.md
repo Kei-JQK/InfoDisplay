@@ -24,29 +24,28 @@ the-long-drive  tld  revamp  bepinex  bepinex-plugin  mod  hud  overlay  unity  
 
 Social preview: `screenshots/world-top-left.png` (or `screenshots/positions.png` for the six presets).
 
-## Release v0.1.0
+## Release v0.1.1
 
 Title:
 
 ```
-Info Display 0.1.0 — day, distance, deaths and kills on screen
+Info Display 0.1.1 — install from the mod browser, and counters that start on day one
 ```
 
 Body:
 
 ```
-Five lines, no fuss: the day you are on, the kilometres you have driven, your deaths, and how many Munkas and rabbits you have killed.
+Two fixes.
 
-- Six position presets, or drag the 16:9 preview in the settings card to put the overlay anywhere (the plate and the overlay are both kept on screen)
-- Font colour on R/G/B sliders with a live swatch and hex, size 8-96 px, margin 0-160 px, switchable black outline
-- Counters are per world (by save seed) and survive restarts; a Reset counters button starts the world again
-- Kills are counted at Break, so corpses loaded from a save are never counted twice
-- Hides itself in every game menu, the inventory and RevaMP's screens
+- The release zip now stores its paths with forward slashes. RevaMP's mod browser rejected the 0.1.0 zip with "Unsafe archive path" and refused to install it; installing from the mod browser works now.
+- Counters are no longer lost at the start of a new world, and multiplayer guests get their own counters. The world seed is read from DataFromMenuScript.seed as soon as the world starts, instead of waiting for a loaded save, so a brand-new world counts from its first minute and a player joining a host gets a file too.
 
-Install: unzip into the game folder (BepInEx/plugins/InfoDisplay). Tested on the TEST save with RevaMP 0.69.5 / BepInEx 5.4.23.5.
+Plus everything from 0.1.0: five rows (day, distance, deaths, Munkas, rabbits), six position presets and a drag-anywhere preview, RGB colour, size, outline, per-world counters and a Reset counters button.
+
+Install: unzip into the game folder (BepInEx/plugins/InfoDisplay), or install it straight from the RevaMP mod browser.
 ```
 
-Release asset: `InfoDisplay-0.1.0.zip` (built by `package.ps1`; not committed to the repository).
+Release asset: `InfoDisplay-0.1.1.zip` (built by `package.ps1`; not committed to the repository).
 
 ## Repository layout
 

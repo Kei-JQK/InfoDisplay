@@ -88,26 +88,50 @@ namespace InfoDisplay
         /// <summary>
         /// Finds the world's identity and, when it changed, starts that world's counts (from its file
         /// when Remember is on). Returns true when a different world was picked up.
+        ///
+        /// The seed comes from DataFromMenuScript.seed first: it is set the moment a world begins -
+        /// a new game generates it, a player joining a host receives it, a loaded save copies its own
+        /// into it (savedatascript.RefreshProperties writes saveproperties.seed from it). Waiting for
+        /// the loaded save's seed instead lost everything counted before the first save of a new
+        /// world, and never resolved at all for a multiplayer guest, whose save has no seed yet.
+        /// The loaded save's seed is still read, and wins when it is non-zero, so the two agree.
         /// </summary>
         private static bool Resolve()
         {
             string name = null;
             int seed = 0;
 
+            var menu = DataFromMenuScript.s;
+            if (menu != null)
+            {
+                seed = menu.seed;
+                if (!string.IsNullOrEmpty(menu.savefilename))
+                    name = Path.GetFileName(menu.savefilename);
+            }
+
             var data = savedatascript.s;
             if (data != null && data.data != null && data.data.properties != null)
-                seed = data.data.properties.seed;
-
-            var menu = DataFromMenuScript.s;
-            if (menu != null && !string.IsNullOrEmpty(menu.savefilename))
-                name = Path.GetFileName(menu.savefilename);
+            {
+                int loaded = data.data.properties.seed;
+                if (loaded != 0) seed = loaded;
+            }
 
             if (seed == 0 && string.IsNullOrEmpty(name)) return false;
 
             string key = seed != 0
                 ? "seed-" + seed.ToString(CultureInfo.InvariantCulture)
                 : "save-" + SafeName(name);
-            if (key == _key) return false;
+            if (key == _key)
+            {
+                // the slot name appears with the first save of a new world: keep the file's header
+                // current without touching the counts
+                if (!string.IsNullOrEmpty(name) && name != _saveName)
+                {
+                    _saveName = name;
+                    _dirty = true;
+                }
+                return false;
+            }
 
             _key = key;
             _saveName = name;

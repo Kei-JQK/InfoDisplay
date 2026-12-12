@@ -93,6 +93,7 @@ namespace InfoDisplayTest
                 else if (_mode == "shots") BeginShots();
                 else if (_mode == "cards") BeginCards();
                 else if (_mode == "hero") BeginHero();
+                else if (_mode == "seed") BeginSeed();
                 else BeginFull();
                 return;
             }
@@ -106,6 +107,7 @@ namespace InfoDisplayTest
             else if (_mode == "shots") ShotsStages();
             else if (_mode == "cards") CardsStages();
             else if (_mode == "hero") HeroStages();
+            else if (_mode == "seed") SeedStages();
             else FullStages();
         }
 
@@ -390,6 +392,54 @@ namespace InfoDisplayTest
             d += 0.8f; After(d, delegate { OpenSettingsCard(); });
             d += 1.0f; After(d, delegate { Log("back on our card: reset button present=" + HasResetButton() + " (must be true); anchors hidden=" + AnchorsHidden()); Shot("45-card-return"); });
             d += 0.8f; After(d, delegate { Log("done cards"); Application.Quit(); });
+        }
+
+        // ================================================================ run 6: the seed fallback
+
+        private void BeginSeed()
+        {
+            LoadTest();
+            _stage = 0;
+            _at = _t;
+        }
+
+        private void SeedStages()
+        {
+            if (_stage != 0) return;
+            if (!WorldUp() || _t - _at < 6f) return;
+            _stage = 1;
+
+            var data = savedatascript.s;
+            var menu = DataFromMenuScript.s;
+            Log("seed sources: menu=" + (menu != null ? menu.seed : 999) +
+                " save=" + (data != null && data.data != null ? data.data.properties.seed : 999));
+            LogCounters("before the seed test");
+            Log("state before:\n" + StateText());
+
+            // the two broken cases both look like this: the save has no seed yet, the menu does
+            data.data.properties.seed = 0;
+            menu.seed = 424242;
+            After(0.8f, delegate
+            {
+                Log("with only the menu seed: " + Counters());
+            });
+            After(3.0f, delegate
+            {
+                // past the two-second write debounce, so the new world's file must exist now
+                Log("state written with only the menu seed:\n" + StateText());
+            });
+            After(3.2f, delegate
+            {
+                menu.seed = -463583503;
+                data.data.properties.seed = -463583503;
+            });
+            After(4.4f, delegate
+            {
+                Log("restored: " + Counters());
+                Log("state restored:\n" + StateText());
+                Log("done seed");
+                Application.Quit();
+            });
         }
 
         // ================================================================ run 5: daylight shots for the README

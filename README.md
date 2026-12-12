@@ -1,6 +1,6 @@
 # Info Display — a small stats overlay for The Long Drive (RevaMP / BepInEx)
 
-Version **0.1.0** · Target: The Long Drive beta **2024.11.26b_test**, TLD RevaMP **0.69.5**, BepInEx **5.4.23.5**
+Version **0.1.1** · Target: The Long Drive beta **2024.11.26b_test**, TLD RevaMP **0.69.5**, BepInEx **5.4.23.5**
 Plugin GUID: `keijqk.infodisplay` · Licence: GPL-3.0 · [Changelog](CHANGELOG.md)
 
 A five-line overlay that stays out of the way:
@@ -100,18 +100,24 @@ small text file per world:
 BepInEx\config\InfoDisplay\seed-123456789.txt
 ```
 
-The world is named by its seed (`saveproperties.seed`), which every autosave of the same playthrough
-shares — so dying and being reloaded into the autosave does not wipe the count — and by the save's
-name when it has no seed. The file holds the day, deaths, Munkas and rabbits; it is written at most
-every two seconds, and at once for a death. **No save file is modified.** Deleting the folder resets
-every world's counters; turning `Remember` off makes every world load start again at day 1.
+The world is named by its seed, which every autosave of the same playthrough shares — so dying and
+being reloaded into the autosave does not wipe the count — and by the save's name when it has no
+seed. The seed is taken from the world the moment it starts (`DataFromMenuScript.seed`): a new game
+generates one, a loaded save copies its own in, and a player joining a host receives the host's. That
+matters in two places: a brand-new world counts from its first minute, before any save exists, and a
+multiplayer guest gets a file too, instead of nothing. The file holds the day, deaths, Munkas and
+rabbits; it is written at most every two seconds, and at once for a death. **No save file is
+modified.** Deleting the folder resets every world's counters; turning `Remember` off makes every
+world load start again at day 1.
 
 The day count starts at 1 the first time the mod sees a world: the game has no day count to read, so
 a save that was already months old when the mod was installed starts from 1.
 
 ## Install
 
-Unzip `InfoDisplay-0.1.0.zip` into the game root (the folder containing `TheLongDrive.exe`). It adds:
+Unzip `InfoDisplay-0.1.1.zip` into the game root (the folder containing `TheLongDrive.exe`), or
+install it from **RevaMP's mod browser** (its paths are plain forward slashes, which is what the
+browser's archive check expects). It adds:
 
 ```
 <game folder>\BepInEx\plugins\InfoDisplay\InfoDisplay.dll
@@ -124,7 +130,7 @@ Check `BepInEx\LogOutput.log` for:
 
 ```
 [Info   :Info Display] position buttons, colour/size sliders and the counter reset installed into the RevaMP settings card
-[Info   :Info Display] Info Display 0.1.0 loaded
+[Info   :Info Display] Info Display 0.1.1 loaded
 [Info   :Info Display] world seed-123456789 (TLDsaveData_TEST.tlds): day 1, 0 deaths, 0 munkas, 0 rabbits
 ```
 
@@ -199,6 +205,12 @@ TEST save, 2026-12-10: loaded from the main menu, pause menu opened and closed, 
 colour and size changed live, Munkas and rabbit killed through the real `Break` path, a day rolled
 over at dawn, `Reset counters` pressed, the same save reloaded twice, and the game restarted to read
 the counts back. The TEST save files were hash-compared before and after; the mod never wrote them.
+
+0.1.1, 2026-12-12: the release zip's entry names are checked against RevaMP's own `SafeEntry` rules
+(no backslash, no drive letter, no leading slash) by the packager before it reports success. With
+the save's seed forced to 0 and only `DataFromMenuScript.seed` set — the state a new world and a
+joined game start in — the mod created `seed-424242.txt` and wrote its counters to it, then went
+back to the save's seed when it was restored.
 
 ## Uninstall
 
