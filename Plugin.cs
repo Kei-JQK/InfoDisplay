@@ -30,7 +30,7 @@ namespace InfoDisplay
     {
         public const string Guid = "keijqk.infodisplay";
         public const string Name = "Info Display";
-        public const string Version = "0.1.1";
+        public const string Version = "0.1.2";
 
         internal static Plugin Instance;
 

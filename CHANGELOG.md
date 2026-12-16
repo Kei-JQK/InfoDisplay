@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 — 2026-12-16
 
 - **Fixed: a player who joins late counted the session's earlier kills,** again on every join.
   RevaMP sends a joiner every kill made before as the game's own `Break`, so the corpses show up;

@@ -24,28 +24,28 @@ the-long-drive  tld  revamp  bepinex  bepinex-plugin  mod  hud  overlay  unity  
 
 Social preview: `screenshots/world-top-left.png` (or `screenshots/positions.png` for the six presets).
 
-## Release v0.1.1
+## Release v0.1.2
 
 Title:
 
 ```
-Info Display 0.1.1 — install from the mod browser, and counters that start on day one
+Info Display 0.1.2 — late joins, Remember, and seed-0 worlds
 ```
 
 Body:
 
 ```
-Two fixes.
+Four fixes, all in where the counters live.
 
-- The release zip now stores its paths with forward slashes. RevaMP's mod browser rejected the 0.1.0 zip with "Unsafe archive path" and refused to install it; installing from the mod browser works now.
-- Counters are no longer lost at the start of a new world, and multiplayer guests get their own counters. The world seed is read from DataFromMenuScript.seed as soon as the world starts, instead of waiting for a loaded save, so a brand-new world counts from its first minute and a player joining a host gets a file too.
-
-Plus everything from 0.1.0: five rows (day, distance, deaths, Munkas, rabbits), six position presets and a drag-anywhere preview, RGB colour, size, outline, per-world counters and a Reset counters button.
+- A player who joins late no longer counts the session's earlier kills again. RevaMP replays every earlier kill as a Break so the corpses show up; with RevaMP's multiplayer API 8 the mod reads MpApi.BreakIsPast and skips those. Without RevaMP, or with an older one, every Break counts as before.
+- Turning Remember back on in the middle of a world now adds that world's saved counts to the session's, instead of overwriting them.
+- Worlds with seed 0 (an empty seed field) are no longer filed under the last loaded save's name, which the game never clears. A new one gets its own key, and saves.txt records which saves belong to it (the autosaves' rotation included), so loading any of them later finds the counts.
+- A new world's file and log line no longer carry the last loaded save's name; the name is used only when the world is that loaded save.
 
 Install: unzip into the game folder (BepInEx/plugins/InfoDisplay), or install it straight from the RevaMP mod browser.
 ```
 
-Release asset: `InfoDisplay-0.1.1.zip` (built by `package.ps1`; not committed to the repository).
+Release asset: `InfoDisplay-0.1.2.zip` (built by `package.ps1`; not committed to the repository).
 
 ## Repository layout
 

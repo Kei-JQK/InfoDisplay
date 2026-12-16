@@ -1,6 +1,6 @@
 # Info Display — a small stats overlay for The Long Drive (RevaMP / BepInEx)
 
-Version **0.1.1** · Target: The Long Drive beta **2024.11.26b_test**, TLD RevaMP **0.69.5**, BepInEx **5.4.23.5**
+Version **0.1.2** · Target: The Long Drive beta **2024.11.26b_test**, TLD RevaMP **0.69.5**, BepInEx **5.4.23.5**
 Plugin GUID: `keijqk.infodisplay` · Licence: GPL-3.0 · [Changelog](CHANGELOG.md)
 
 A five-line overlay that stays out of the way:
@@ -118,7 +118,7 @@ a save that was already months old when the mod was installed starts from 1.
 
 ## Install
 
-Unzip `InfoDisplay-0.1.1.zip` into the game root (the folder containing `TheLongDrive.exe`), or
+Unzip `InfoDisplay-0.1.2.zip` into the game root (the folder containing `TheLongDrive.exe`), or
 install it from **RevaMP's mod browser** (its paths are plain forward slashes, which is what the
 browser's archive check expects). It adds:
 
@@ -133,7 +133,7 @@ Check `BepInEx\LogOutput.log` for:
 
 ```
 [Info   :Info Display] position buttons, colour/size sliders and the counter reset installed into the RevaMP settings card
-[Info   :Info Display] Info Display 0.1.1 loaded
+[Info   :Info Display] Info Display 0.1.2 loaded
 [Info   :Info Display] world seed-123456789 (TLDsaveData_TEST.tlds): day 1, 0 deaths, 0 munkas, 0 rabbits
 ```
 
