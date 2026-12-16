@@ -101,14 +101,17 @@ BepInEx\config\InfoDisplay\seed-123456789.txt
 ```
 
 The world is named by its seed, which every autosave of the same playthrough shares — so dying and
-being reloaded into the autosave does not wipe the count — and by the save's name when it has no
-seed. The seed is taken from the world the moment it starts (`DataFromMenuScript.seed`): a new game
+being reloaded into the autosave does not wipe the count. A world with seed 0 (an empty seed field)
+has no seed to go by: a new one gets its own file (`new-<date>-<time>.txt`), and `saves.txt` records
+which saves belong to it as the game makes them (the autosaves' rotation included), so loading any of
+them later finds its counts. The seed is taken from the world the moment it starts (`DataFromMenuScript.seed`): a new game
 generates one, a loaded save copies its own in, and a player joining a host receives the host's. That
 matters in two places: a brand-new world counts from its first minute, before any save exists, and a
 multiplayer guest gets a file too, instead of nothing. The file holds the day, deaths, Munkas and
 rabbits; it is written at most every two seconds, and at once for a death. **No save file is
 modified.** Deleting the folder resets every world's counters; turning `Remember` off makes every
-world load start again at day 1.
+world load start again at day 1. Turning it back on in the middle of a world adds that world's saved
+counts to the ones made since, so nothing already saved is lost.
 
 The day count starts at 1 the first time the mod sees a world: the game has no day count to read, so
 a save that was already months old when the mod was installed starts from 1.
@@ -142,7 +145,10 @@ controls in the settings card need RevaMP.
 The overlay is local: nothing is sent, no RevaMP multiplayer API is registered, and other players do
 not need the mod. Each player's numbers are their own — the day cycle and the local player's deaths;
 kills are counted from the `Break` calls this machine processed, which usually means the creatures
-your own client saw die.
+your own client saw die. A player who joins late is sent every kill made earlier in the session
+(that is how the corpses show up there); with TLD RevaMP's multiplayer API 8 (`MpApi.BreakIsPast`)
+the mod tells those from new kills and doesn't count them again. With an older RevaMP each join
+still counts them.
 
 ## Performance and memory
 

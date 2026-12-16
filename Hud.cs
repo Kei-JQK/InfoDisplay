@@ -39,7 +39,7 @@ namespace InfoDisplay
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode) { Ensure(); }
 
-        private static void OnSceneUnloaded(Scene scene) { State.Flush(); }
+        private static void OnSceneUnloaded(Scene scene) { State.Flush(); State.ForgetNewWorld(); }
 
         private static void Ensure()
         {

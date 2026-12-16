@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
@@ -96,6 +97,7 @@ namespace InfoDisplay
             Remember = Config.Bind<bool>("General", "Remember", true,
                 "Keep the day, death and kill counts for each world between sessions " +
                 "(stored in BepInEx/config/InfoDisplay, never in the save).");
+            Remember.SettingChanged += (sender, args) => State.RememberChanged();
 
             ColorHex = Config.Bind<string>("Text", "Color", "#FFFFFF",
                 "Text colour as #RRGGBB (or #RRGGBBAA). The three sliders in the settings card write this number.");
@@ -235,11 +237,43 @@ namespace InfoDisplay
             State.MarkDirtyNow();   // a death is rare; write it before the game can reload a save
         }
 
+        /// <summary>A loaded world's first frame clears the game's load flag: this world is the save it loaded.</summary>
+        [HarmonyPatch(typeof(DataFromMenuScript), "SetLoad")]
+        [HarmonyPrefix]
+        private static void OnSetLoad(DataFromMenuScript __instance, bool _value)
+        {
+            if (!_value && __instance != null && __instance.load && !string.IsNullOrEmpty(__instance.savefilename))
+                State.LoadedSave = System.IO.Path.GetFileName(__instance.savefilename);
+        }
+
+        /// <summary>Every menu start (new game, load, join) begins here: no loaded save until a load says so.</summary>
+        [HarmonyPatch(typeof(DataFromMenuScript), "ResetStuff")]
+        [HarmonyPrefix]
+        private static void OnResetStuff()
+        {
+            State.LoadedSave = null;
+        }
+
+        [HarmonyPatch(typeof(newSaveScreenScript), "Save", new[] { typeof(savedata), typeof(Texture2D), typeof(string), typeof(bool) })]
+        [HarmonyPostfix]
+        private static void OnSave(string _text)
+        {
+            State.Saved(_text);
+        }
+
+        [HarmonyPatch(typeof(newSaveScreenScript), "AutoSave")]
+        [HarmonyPrefix]
+        private static void BeforeAutoSave()
+        {
+            SaveIndex.BeforeAutosave();
+        }
+
         [HarmonyPatch(typeof(breakablescript), "Break")]
         [HarmonyPrefix]
         private static void OnBreak(breakablescript __instance)
         {
             if (__instance == null || __instance.destroyed) return;
+            if (RevampBreaks.IsPast()) return;          // a past kill TLD RevaMP makes again (a late joiner's corpses)
             if (__instance.newAI != null)              // the Munkas zombie AI
             {
                 Plugin.MunkasKilled++;
@@ -250,6 +284,32 @@ namespace InfoDisplay
                 Plugin.RabbitsKilled++;
                 State.MarkDirty();
             }
+        }
+    }
+
+    /// <summary>
+    /// TLD RevaMP's MpApi.BreakIsPast (its multiplayer API 8): true inside Break when RevaMP makes a past break again -
+    /// a player who joins late gets every kill made before, as Breaks, so the corpses show up. Those were counted when
+    /// they happened, so they must not count again. Read by reflection, like the settings card's RevaMP code: without
+    /// RevaMP, or with one before API 8, it is false and every Break counts as before.
+    /// </summary>
+    internal static class RevampBreaks
+    {
+        private static PropertyInfo _isPast;
+        private static bool _done;
+
+        internal static bool IsPast()
+        {
+            if (!_done)
+            {
+                var api = Type.GetType("TLDRevamp.Multiplayer.MpApi, TLDRevamp.Multiplayer", false);
+                if (api == null) return false;   // RevaMP not loaded (yet): look again at the next Break
+                _done = true;
+                _isPast = api.GetProperty("BreakIsPast", BindingFlags.Public | BindingFlags.Static);
+            }
+            if (_isPast == null) return false;
+            try { return (bool)_isPast.GetValue(null, null); }
+            catch { return false; }
         }
     }
 }
